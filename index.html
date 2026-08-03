@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DCBX64M513^%</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #000;
+            overflow: hidden;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+        .input-wrap {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+        #urlInput {
+            padding: 12px 16px;
+            width: 360px;
+            font-size: 18px;
+            border: 2px solid #ff2222;
+            background: rgba(0,0,0,0.6);
+            color: #ff4444;
+            outline: none;
+        }
+        #urlInput::placeholder {
+            color: #992222;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div class="input-wrap">
+        <input type="text" id="urlInput" placeholder="在此输入网址并按下回车">
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // 完整横向文字：原神牛逼
+        const fullText = "原神牛逼";
+        const fontSize = 36;
+        const textWidth = ctx.measureText(fullText).width;
+        const gap = textWidth + 80;
+        const columns = Math.floor(canvas.width / gap);
+        const drops = [];
+
+        for(let i = 0; i < columns; i++) {
+            drops[i] = Math.random() * -400;
+        }
+
+        function draw() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.06)';
+            ctx.fillRect(0,0,canvas.width,canvas.height);
+            ctx.font = fontSize + "px Microsoft Yahei";
+
+            for(let i = 0; i < drops.length; i++){
+                ctx.shadowBlur = 18;
+                ctx.shadowColor = "#ff2222";
+                ctx.fillStyle = "#ff3333";
+                // 直接绘制完整一行四个字，不再随机单个字
+                ctx.fillText(fullText, i * gap, drops[i]);
+                ctx.shadowBlur = 0;
+
+                // 缓慢下落速度
+                drops[i] += 1;
+                if(drops[i] > canvas.height && Math.random() > 0.975){
+                    drops[i] = -120;
+                }
+            }
+            requestAnimationFrame(draw);
+        }
+        draw();
+
+        // 输入框逻辑
+        const input = document.getElementById('urlInput');
+        input.addEventListener('keydown', function(e){
+            if(e.key === 'Enter'){
+                const val = input.value.trim();
+                if(val === "yuanshen.com"){
+                    const newWin = window.open("", "_blank");
+                    newWin.document.write(`
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <meta charset="UTF-8">
+                        <style>
+                            body{
+                                background:#000;
+                                color:#ff4444;
+                                text-align:center;
+                                padding-top:25vh;
+                                font-size:42px;
+                                font-family:Microsoft Yahei;
+                            }
+                            button{
+                                margin-top:40px;
+                                font-size:26px;
+                                padding:12px 32px;
+                                background:#ff2222;
+                                color:#000;
+                                border:none;
+                                cursor:pointer;
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        <div>原神牛不牛逼?</div>
+                        <button>牛逼！</button>
+                    </body>
+                    </html>
+                    `);
+                }
+            }
+        })
+    </script>
+</body>
+</html>
